@@ -108,8 +108,8 @@ The CI/CD pipeline is defined using GitHub Actions. Below is a brief explanation
         uses: "google-github-actions/auth@v1"
         with:
           token_format: "access_token"
-          workload_identity_provider: "\${{ secrets.WIF_PROVIDER }}"
-          service_account: "\${{ secrets.WIF_SERVICE_ACCOUNT }}"
+          workload_identity_provider: "${{ secrets.WIF_PROVIDER }}"
+          service_account: "${{ secrets.WIF_SERVICE_ACCOUNT }}"
       ```
 
 3. **Docker Build and Push**:
