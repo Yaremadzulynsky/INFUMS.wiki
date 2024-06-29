@@ -33,6 +33,74 @@ src/
 ```
 
 # Modules/Classes
+## Main Files
+* main.cpp: The main entry point of the application.
+* main.h: The header file containing declarations for the main entry point.
+
+This Arduino code is designed for a Blackbox module that communicates with the Iridium satellite network and a Pixhawk flight controller. It collects flight data such as attitude and global position from the Pixhawk, processes it, and periodically sends it via the Iridium network. The code also handles communication with the Iridium 9602N satellite modem, processing of incoming configuration messages, and control of the onboard RGB LED for status indication.
+
+### Usage
+
+To use this code, you should include the main header file and upload the sketch to your Arduino MKR. Make sure to connect the Iridium 9602N satellite modem and Pixhawk flight controller to the appropriate pins on the Arduino MKR board.
+
+### Functions
+
+- `setupPins()`\
+  Initializes pins on the Arduino MKR that correspond to the Iridium 9602N and Pixhawk 6C.
+
+- `setupSerial()`\
+  Sets up serial communication between the Arduino MKR and the Iridium 9602N, and between the Arduino MKR and the Pixhawk flight controller.
+
+- `setupObjects()`\
+  Sets up objects that are used in the program such as the MavlinkInterpreter and the Iridium9602N.
+
+- `setupAsyncProcesses()`\
+  Sets up async processes, including:
+  - Parsing and queuing Mavlink messages
+  - Requesting Mavlink messages
+  - Blinking the MKR LED
+  - Receiving configuration messages from the Iridium 9602N
+
+- `interpretIridiumMessage(String &message)`\
+  Interprets Iridium error and success messages and sets the appropriate diagnostic LED states.
+
+- `ISBDCallback()`\
+  Callback function for the Iridium modem. This function is used in the IridiumSBD library NOT the Iridum9602N file. 
+
+### Setup
+
+In the `void setup()` function, the following tasks are performed to initialize the Blackbox module:
+
+1. Initialize the pins on the Arduino MKR using `setupPins()`.
+2. Set up serial communication between the Arduino MKR and the Iridium 9602N, and between the Arduino MKR and the Pixhawk flight controller using `setupSerial()`.
+3. Set up objects that are used in the program with `setupObjects()`.
+4. Set up async processes, including:
+   - Parsing and queuing Mavlink messages
+   - Requesting Mavlink messages
+   - Blinking the MKR LED
+   - Receiving configuration messages from the Iridium 9602N
+   using `setupAsyncProcesses()`.
+5. Requesting Mavlink messages.
+
+### Main Loop
+
+The main loop of the program handles the following tasks:
+- Blinking the MKR LED every 1000 ms
+- Requesting Mavlink messages every 10000 ms
+- Parsing and queuing Mavlink messages into the Iridium9602N object
+- Attempting to send telemetry messages via the Iridium 9602N based on the specified interval
+- Receiving configuration messages from the Iridium 9602N when availiable
+- Updating the RGB LED based on the current operational state of the Blackbox module
+
+### Dependencies
+
+This code depends on the following other files:
+- Iridium9602N
+- MavlinkInterpreter
+- AsyncTimeScheduler
+- RGBLED
+- GlobalDiagnosticLED
+
 ## AsyncScheduler
 This module is responsible for scheduling and managing asynchronous tasks. It contains the following files:
 
@@ -241,72 +309,4 @@ void loop() {
 - `std::vector<mavlink_message_t> receiveMavlinkMessages()`: Receives the requested MAVLink messages and returns them in a vector.
 - `mavlink_message_t receiveMavlinkMessage(uint32_t messageID)`: Receives a single MAVLink message by its ID.
 
-
-## Main Files
-* main.cpp: The main entry point of the application.
-* main.h: The header file containing declarations for the main entry point.
-
-This Arduino code is designed for a Blackbox module that communicates with the Iridium satellite network and a Pixhawk flight controller. It collects flight data such as attitude and global position from the Pixhawk, processes it, and periodically sends it via the Iridium network. The code also handles communication with the Iridium 9602N satellite modem, processing of incoming configuration messages, and control of the onboard RGB LED for status indication.
-
-### Usage
-
-To use this code, you should include the main header file and upload the sketch to your Arduino MKR. Make sure to connect the Iridium 9602N satellite modem and Pixhawk flight controller to the appropriate pins on the Arduino MKR board.
-
-### Functions
-
-- `setupPins()`\
-  Initializes pins on the Arduino MKR that correspond to the Iridium 9602N and Pixhawk 6C.
-
-- `setupSerial()`\
-  Sets up serial communication between the Arduino MKR and the Iridium 9602N, and between the Arduino MKR and the Pixhawk flight controller.
-
-- `setupObjects()`\
-  Sets up objects that are used in the program such as the MavlinkInterpreter and the Iridium9602N.
-
-- `setupAsyncProcesses()`\
-  Sets up async processes, including:
-  - Parsing and queuing Mavlink messages
-  - Requesting Mavlink messages
-  - Blinking the MKR LED
-  - Receiving configuration messages from the Iridium 9602N
-
-- `interpretIridiumMessage(String &message)`\
-  Interprets Iridium error and success messages and sets the appropriate diagnostic LED states.
-
-- `ISBDCallback()`\
-  Callback function for the Iridium modem. This function is used in the IridiumSBD library NOT the Iridum9602N file. 
-
-### Setup
-
-In the `void setup()` function, the following tasks are performed to initialize the Blackbox module:
-
-1. Initialize the pins on the Arduino MKR using `setupPins()`.
-2. Set up serial communication between the Arduino MKR and the Iridium 9602N, and between the Arduino MKR and the Pixhawk flight controller using `setupSerial()`.
-3. Set up objects that are used in the program with `setupObjects()`.
-4. Set up async processes, including:
-   - Parsing and queuing Mavlink messages
-   - Requesting Mavlink messages
-   - Blinking the MKR LED
-   - Receiving configuration messages from the Iridium 9602N
-   using `setupAsyncProcesses()`.
-5. Requesting Mavlink messages.
-
-### Main Loop
-
-The main loop of the program handles the following tasks:
-- Blinking the MKR LED every 1000 ms
-- Requesting Mavlink messages every 10000 ms
-- Parsing and queuing Mavlink messages into the Iridium9602N object
-- Attempting to send telemetry messages via the Iridium 9602N based on the specified interval
-- Receiving configuration messages from the Iridium 9602N when availiable
-- Updating the RGB LED based on the current operational state of the Blackbox module
-
-### Dependencies
-
-This code depends on the following other files:
-- Iridium9602N
-- MavlinkInterpreter
-- AsyncTimeScheduler
-- RGBLED
-- GlobalDiagnosticLED
 
