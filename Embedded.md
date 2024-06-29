@@ -64,11 +64,30 @@ void loop() {
 ```
 
 ## ConfigResponsePacket
-This module handles configuration response packets. It consists of the following files:
+This class is responsible for creating a response string with a specific format. The `createResponse()` method generates a response string that begins with "config,". The method can be extended to include more information in the response if needed. It consists of the following files:
 
 * ConfigResponsePacket.cpp: The implementation of the configuration response packet.
 * ConfigResponsePacket.h: The header file containing the declarations for the configuration response packet.
 
+### Usage
+To use the `ConfigResponsePacket` class, include the header file and create an instance. Call the `createResponse()` method with the necessary parameters to generate the formatted response string.
+
+#### Example
+```c++
+#include "ConfigResponsePacket.h"
+
+void setup() {
+    // Initialize your code
+}
+
+void loop() {
+    ConfigResponsePacket packet;
+    bool gpsFix = true; // Replace with actual GPS fix status
+    String response = packet.createResponse(gpsFix);
+    Serial.println(response); // Print the formatted response string
+}
+
+```
 ## DiagnosticTools
 
 This class is responsible for controlling an RGB LED with multiple colors and states. The class provides methods for turning individual colors on or off, toggling colors, and setting the LED state. The LED can be in one of several states, each associated with a specific blinking pattern. The `asyncRun()` method is responsible for executing the blinking pattern based on the current state. Additionally, the class provides an asynchronous delay method to run the LED pattern for a specified duration. . It includes the following files:
