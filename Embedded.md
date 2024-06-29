@@ -39,10 +39,10 @@ This module is responsible for scheduling and managing asynchronous tasks. It co
 * AsyncScheduler.cpp: The implementation of the asynchronous scheduler.
 * AsyncTimeScheduler.h: The header file containing the declarations for the asynchronous scheduler.
 
-## Usage
+### Usage
 To use the AsyncTimeScheduler class, include the header file and create an instance with the desired interval and function to execute. Then, call the run() method regularly in your main loop or other suitable location.
 
-### Example
+#### Example
 ```c++
 #include "AsyncTimeScheduler.h"
     AsyncTimeScheduler *scheduler;
