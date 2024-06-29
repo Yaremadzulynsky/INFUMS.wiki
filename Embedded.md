@@ -90,7 +90,7 @@ void loop() {
 ```
 ## DiagnosticTools
 
-This class is responsible for controlling an RGB LED with multiple colors and states. The class provides methods for turning individual colors on or off, toggling colors, and setting the LED state. The LED can be in one of several states, each associated with a specific blinking pattern. The `asyncRun()` method is responsible for executing the blinking pattern based on the current state. Additionally, the class provides an asynchronous delay method to run the LED pattern for a specified duration. . It includes the following files:
+This class is responsible for controlling an RGB LED with multiple colors and states. The class provides methods for turning individual colors on or off, toggling colors, and setting the LED state. The LED can be in one of several states, each associated with a specific blinking pattern. The `asyncRun()` method is responsible for executing the blinking pattern based on the current state. Additionally, the class provides an asynchronous delay method to run the LED pattern for a specified duration. It includes the following files:
 
 * GlobalDiagnosticLED.h: The header file containing declarations for the global diagnostic LED.
 * LED.cpp: The implementation of the basic LED functionality.
@@ -157,14 +157,52 @@ Blinking patterns are contained within the RGBLED.h file.
 ```
 
 ## Iridium9602N
-This module contains the implementation and mock files for the Iridium 9602N satellite transceiver:
+This class provides functionality for handling communication with the Iridium satellite modem. The class allows you to insert MAVLink messages into a satellite queue, verify and push the messages out of the queue to the satellite, and receive and parse configuration messages from the server. It also provides functionality for sending a bootup message to the server, setting up the modem, and checking the signal quality of the modem. It includes the following files:
 
 * Iridium9602N.cpp: The implementation of the Iridium 9602N satellite transceiver.
 * Iridium9602N.h: The header file containing declarations for the Iridium 9602N satellite transceiver.
 * Iridium9602NMock.cpp: The mock implementation of the Iridium 9602N satellite transceiver for testing purposes.
 * Iridium9602NMock.h: The header file containing declarations for the mock Iridium 9602N satellite transceiver.
 
-### MavlinkInterpreter
+### Usage
+
+To use the `Iridium9602N` class, include the header file and create an instance with the desired UART, sleep pin, and ring pin. Then, call the methods as needed in your main code.
+
+#### Example
+
+```cpp
+#include "Iridium9602N.h"
+
+// Create an instance of the Iridium9602N class
+Iridium9602N iridium(uart, sleepPin, ringPin);
+
+void setup() {
+    // Initialize the Iridium9602N module
+    iridium.setup();
+}
+
+void loop() {
+
+    // Define a mavlink_message_t
+    mavlink_message_t msg(...);
+
+    // Insert MAVLink messages into the satellite queue
+    iridium.insertIntoSatQueue(msg);
+
+    // Verify and push out satellite queue
+    iridium.verifyAndPushOutSatQueue();
+}
+```
+
+### Methods
+* `void setup()`: Sets up the Iridium9602N module.
+* `void insertIntoSatQueue(mavlink_message_t msg)`: Inserts a MAVLink message (Position or Attitude) into the satellite queue.
+* `bool verifyAndPushOutSatQueue()`: Verifies if there are both attitude and position messages in the satellite queue and if so, pushes them out to the server. Returns true if the messages were sent, false otherwise.
+* `int pushViaSatellite(uint8_t *buffer, uint16_t bufferLength)`: Pushes a buffer of data to the server via satellite and is sent as a binary packet. Returns the number of bytes sent, -1 if the message is too long.
+* `bool receiveConfigurationMode(ConfigResponsePacket &response, bool &uploadData, long &uploadIntervalMillis)`: Receives a settings configuration mode packet from the server. This packet is then parsed and the response is sent back to the server. Returns true if the packet was received/sent successfully, false otherwise.
+* `bool sendBootUpMessage()`: Sends a boot-up message to the server to indicate that the device has started. Returns true if the message was sent successfully, false otherwise.
+
+## MavlinkInterpreter
 This class simplifies the process of requesting, receiving, and decoding MAVLink messages from a Pixhawk flight controller via an Arduino. The class establishes a serial connection with the Pixhawk, sends requests for specific MAVLink messages, receives the messages, and decodes them into human-readable formats. It supports MAVLink messages with IDs 30 (ATTITUDE) and 33 (GLOBAL_POSITION_INT), converting their data into JSON-like strings. It includes the following files:
 
 * MavlinkInterpreter.cpp: The implementation of the Mavlink interpreter.
