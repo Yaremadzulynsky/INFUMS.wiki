@@ -1,4 +1,4 @@
-# Blackbox System
+# Project INFUMS
 
 The goal of the R&D project was to design a physical black box system which could be mounted on a drone and relay live flight data, such as altitude, pitch, velocity, etc, from an airborne drone to a database via a satellite connection. In addition, a website was created to centralize all the data in one place for mission playback, general analysis, and live flight monitoring. 
 
