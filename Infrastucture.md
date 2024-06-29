@@ -22,19 +22,19 @@ The Terraform stack is defined in a TypeScript file using the CDKTF. Below is a 
 1. **Google Provider**:
     - This sets up the Google Cloud provider with the necessary region, zone, project ID, and access token.
     - Example:
-      \`\`\`typescript
+      ```typescript
       new GoogleProvider(this, "GoogleAuth", {
         region: region,
         zone: region + "-c",
         project: projectId,
         accessToken: gcpToken,
       });
-      \`\`\`
+      ```
 
 2. **Cloud Run Service**:
     - This defines the Cloud Run service with the specified container image and environment variables.
     - Example:
-      \`\`\`typescript
+      ```typescript
       const cloudrunsvcapp = new CloudRunService(this, "GcpCDKCloudrunsvc", {
         location: region,
         name: "gcpcdktfcloudrunsvc2020",
@@ -51,12 +51,12 @@ The Terraform stack is defined in a TypeScript file using the CDKTF. Below is a 
           },
         },
       });
-      \`\`\`
+      ```
 
 3. **IAM Policy**:
     - This sets up the IAM policy for the Cloud Run service, allowing all users to invoke the service.
     - Example:
-      \`\`\`typescript
+      ```typescript
       const policy_data = new DataGoogleIamPolicy(this, "datanoauth", {
         binding: [
           {
@@ -72,12 +72,12 @@ The Terraform stack is defined in a TypeScript file using the CDKTF. Below is a 
         service: cloudrunsvcapp.name,
         policyData: policy_data.policyData,
       });
-      \`\`\`
+      ```
 
 4. **Terraform Outputs**:
     - This outputs the URL of the deployed Cloud Run service.
     - Example:
-      \`\`\`typescript
+      ```typescript
       new TerraformOutput(this, "cdktfcloudrunUrl", {
         value: "${" + cloudrunsvcapp.fqn + ".status[0].url}",
       });
@@ -85,7 +85,7 @@ The Terraform stack is defined in a TypeScript file using the CDKTF. Below is a 
       new TerraformOutput(this, "cdktfcloudrunUrlN", {
         value: cloudrunsvcapp.status.get(0).url,
       });
-      \`\`\`
+      ```
 
 ### CI/CD Pipeline
 
@@ -94,15 +94,15 @@ The CI/CD pipeline is defined using GitHub Actions. Below is a brief explanation
 1. **Checkout Code**:
     - This step checks out the code from the GitHub repository.
     - Example:
-      \`\`\`yaml
+      ```yaml
       - name: Checkout
         uses: actions/checkout@v2
-      \`\`\`
+      ```
 
 2. **Google Auth**:
     - This step authenticates with Google Cloud using the provided service account.
     - Example:
-      \`\`\`yaml
+      ```yaml
       - name: Google Auth
         id: auth
         uses: "google-github-actions/auth@v1"
@@ -110,12 +110,12 @@ The CI/CD pipeline is defined using GitHub Actions. Below is a brief explanation
           token_format: "access_token"
           workload_identity_provider: "\${{ secrets.WIF_PROVIDER }}"
           service_account: "\${{ secrets.WIF_SERVICE_ACCOUNT }}"
-      \`\`\`
+      ```
 
 3. **Docker Build and Push**:
     - This step builds the Docker image and pushes it to Google Artifact Registry.
     - Example:
-      \`\`\`yaml
+      ```yaml
       - name: Build and Push Container
         run: |-
           docker build --platform=linux/amd64 \\
@@ -123,39 +123,39 @@ The CI/CD pipeline is defined using GitHub Actions. Below is a brief explanation
             --build-arg NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="\${{ secrets.GOOGLE_MAPS_API_KEY }}" \\
             -t "\${{ env.GAR_LOCATION }}-docker.pkg.dev/\${{ env.PROJECT_ID }}/\${{ env.SERVICE }}/\${{ env.SERVICE }}:\${{ github.sha }}" ./
           docker push "\${{ env.GAR_LOCATION }}-docker.pkg.dev/\${{ env.PROJECT_ID }}/\${{ env.SERVICE }}/\${{ env.SERVICE }}:\${{ github.sha }}"
-      \`\`\`
+      ```
 
 4. **Deploy with CDKTF**:
     - This step deploys the infrastructure using CDKTF.
     - Example:
-      \`\`\`yaml
+      ```yaml
       - name: Deploy with CDKTF
         run: |
           cdktf deploy --auto-approve
-      \`\`\`
+      ```
 
 ### Environment Variables
 
 The pipeline uses several environment variables which are configured using GitHub secrets. Below are the required variables:
 
-- \`PROJECT_ID\`: Google Cloud project ID.
-- \`GAR_LOCATION\`: Google Artifact Registry location.
-- \`SERVICE\`: Cloud Run service name.
-- \`REGION\`: Cloud Run service region.
-- \`WIF_PROVIDER\`: Workload Identity Federation provider.
-- \`WIF_SERVICE_ACCOUNT\`: Workload Identity Federation service account.
-- \`GOOGLE_MAPS_API_KEY\`: Google Maps API key.
-- \`TF_TOKEN\`: Terraform Cloud token.
+- `PROJECT_ID`: Google Cloud project ID.
+- `GAR_LOCATION`: Google Artifact Registry location.
+- `SERVICE`: Cloud Run service name.
+- `REGION`: Cloud Run service region.
+- `WIF_PROVIDER`: Workload Identity Federation provider.
+- `WIF_SERVICE_ACCOUNT`: Workload Identity Federation service account.
+- `GOOGLE_MAPS_API_KEY`: Google Maps API key.
+- `TF_TOKEN`: Terraform Cloud token.
 
 ### Output
 
 The final output of the deployment will be the URL of the Cloud Run instance, accessible via HTTPS. This URL is provided as a Terraform output and can be found in the GitHub Actions logs after a successful deployment.
 
-\`\`\`typescript
+```typescript
 new TerraformOutput(this, "cdktfcloudrunUrl", {
   value: "\${" + cloudrunsvcapp.fqn + ".status[0].url}",
 });
-\`\`\`
+```
 
 This URL points to the live instance of your application running on Google Cloud Run. However, it can also be accessed from https://www.projectinfums.com/, a static link that points to the Cloud Run instance as well.
 
