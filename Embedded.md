@@ -1,4 +1,4 @@
-## Project Structure
+# Project Structure
 ```css
 src/
 │
@@ -32,8 +32,8 @@ src/
 
 ```
 
-## Modules
-### AsyncScheduler
+# Modules/Classes
+## AsyncScheduler
 This module is responsible for scheduling and managing asynchronous tasks. It contains the following files:
 
 * AsyncScheduler.cpp: The implementation of the asynchronous scheduler.
@@ -63,13 +63,13 @@ void loop() {
 
 ```
 
-### ConfigResponsePacket
+## ConfigResponsePacket
 This module handles configuration response packets. It consists of the following files:
 
 * ConfigResponsePacket.cpp: The implementation of the configuration response packet.
 * ConfigResponsePacket.h: The header file containing the declarations for the configuration response packet.
 
-### DiagnosticTools
+## DiagnosticTools
 
 This class is responsible for controlling an RGB LED with multiple colors and states. The class provides methods for turning individual colors on or off, toggling colors, and setting the LED state. The LED can be in one of several states, each associated with a specific blinking pattern. The `asyncRun()` method is responsible for executing the blinking pattern based on the current state. Additionally, the class provides an asynchronous delay method to run the LED pattern for a specified duration. . It includes the following files:
 
@@ -137,7 +137,7 @@ Blinking patterns are contained within the RGBLED.h file.
 
 ```
 
-### Iridium9602N
+## Iridium9602N
 This module contains the implementation and mock files for the Iridium 9602N satellite transceiver:
 
 * Iridium9602N.cpp: The implementation of the Iridium 9602N satellite transceiver.
@@ -185,7 +185,7 @@ void loop() {
 - `mavlink_message_t receiveMavlinkMessage(uint32_t messageID)`: Receives a single MAVLink message by its ID.
 
 
-### Main Files
+## Main Files
 * main.cpp: The main entry point of the application.
 * main.h: The header file containing declarations for the main entry point.
 
