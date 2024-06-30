@@ -30,6 +30,52 @@ exports.proxyRock7API = functions.https.onRequest(async (req, res) => {
 # Mock Data Upload
 
 # Backend
+
+## Entrypoint file
+This TypeScript file contains a function to update drones' flight data and another function to monitor changes in the database. It works with the `Drone`, `Database`, and `FlightData` classes.
+
+### Functions
+
+#### updateDrones(flightData: FlightData)
+
+This function is called to update the drone's flight data. If the drone is not in the array, it is added to the array.
+
+```typescript
+function updateDrones(flightData: FlightData): void;
+```
+
+#### Parameters:
+
+* `flightData: FlightData`: The flight data to update the drone with.
+
+#### Database.monitorChanges(path: string, callback: Function)
+
+This function is called to react to database changes. The database changes when new flight information becomes available. The path is /Live because that is where the flight data is stored.
+
+```typescript
+Database.monitorChanges("/Live", function(data): void);
+```
+
+#### Parameters:
+
+* `path: string`: The path to the data that is being monitored.
+* `callback: Function`: The function that is called when the data is changed.
+
+### Usage
+This TypeScript file is used to manage updates to drones' flight data and react to database changes. It monitors changes in the database at the path /Live and updates the drones' flight data or creates a new drone if it does not exist in the drones array.
+
+```typescript
+function updateDrones(flightData: FlightData) {
+    // update the drone's flight data. If the drone is not in the array, it is added to the array.
+}
+let drones: Array<Drone> = [];
+
+Database.monitorChanges("/Live", function(data) {
+    // Update drones' flight data or create new drones based on the received data
+});
+
+```
+
 ## Drone Class
 The Drone class is used to represent a drone, containing all the information about a drone. It provides methods to update the drone's flight data, render the drone on the map, and test whether the drone is flying. It also handles the touchdown and takeoff procedures.
 
