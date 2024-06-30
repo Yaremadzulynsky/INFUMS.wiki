@@ -10,7 +10,7 @@
 
 ## 1. Introduction
 
-The Aeroradar project is designed to relay live flight data, such as altitude, pitch, velocity, etc., from an airborne drone to a database via a satellite connection. A website was also created to centralize all the data in one place for mission playback, general analysis, aircraft recovery, and live flight monitoring.
+Project INFUMS is designed to relay live flight data, such as altitude, pitch, velocity, etc., from an airborne drone to a database via a satellite connection. A website was also created to centralize all the data in one place for mission playback, general analysis, aircraft recovery, and live flight monitoring.
 
 ## 2. Installation and Setup
 
