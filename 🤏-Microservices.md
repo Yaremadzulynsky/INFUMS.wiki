@@ -29,7 +29,375 @@ exports.proxyRock7API = functions.https.onRequest(async (req, res) => {
 
 # Mock Data Upload
 
+This part of the project was designed to fetch and mock flight data from an external API. However, due to the cost of maintaining live data on the site, this approach was not ultimately used. Instead, this section provides an overview of the implementation details for reference.
+
+### Overview
+
+The implementation involves:
+1. Fetching airplane data from an API.
+2. Formatting and uploading the data to Firebase.
+3. Managing request rate limits using Bottleneck.
+4. Providing a CLI interface for manual operations.
+
+### Key Components
+
+#### Environment Configuration
+
+Environment variables are loaded from a .env file to keep sensitive information secure.
+
+```typescript
+import { config } from "dotenv";
+config();
+```
+
+#### Firebase Initialization
+
+Firebase is initialized with configuration from environment variables.
+
+```typescript
+import { initializeApp } from "firebase/app";
+import { getDatabase } from "firebase/database";
+
+const firebaseConfig = process.env.FIREBASE_CONFIG ? JSON.parse(process.env.FIREBASE_CONFIG) : {};
+const app = initializeApp(firebaseConfig);
+const database = getDatabase(app);
+```
+
+#### Rate Limiting with Bottleneck
+
+Bottleneck is used to manage API request limits and handle various events such as errors, retries, and reservoir depletion.
+
+```typescript
+import Bottleneck from "bottleneck";
+
+const limiter = new Bottleneck({
+  minTime: 1000,
+  maxConcurrent: 1,
+  reservoir: 28,
+  reservoirRefreshAmount: 28,
+  reservoirRefreshInterval: 60 * 60 * 24 * 1000,
+});
+
+// Event listeners for limiter
+limiter.on("error", (error) => { console.error("Error occurred:", error); });
+limiter.on("retry", (error, jobInfo) => { console.log("Job retry:", jobInfo); console.error("Retry error:", error); });
+limiter.on("depleted", () => { console.warn("Reservoir depleted"); });
+limiter.on("dropped", (droppedJob) => { console.error("Job dropped due to rate limiting:", droppedJob); });
+```
+
+#### CLI Interface
+
+The CLI interface allows manual control and monitoring of the transmission process.
+
+```typescript
+import readline from "readline";
+
+// Create readline interface for CLI input
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout,
+});
+
+rl.setPrompt("Enter command: ");
+rl.prompt();
+
+// Event listener for CLI input lines
+rl.on("line", async (line) => {
+  const [command, ...args] = line.trim().split(" ");
+  switch (command) {
+    case "update":
+      await updateTransmission();
+      console.log("Transmission updated");
+      break;
+    case "exit":
+      console.log("Exiting...");
+      rl.close();
+      process.exit(0);
+    case "status":
+      console.log("CLI is running");
+      break;
+    case "next":
+      showNextTransmissionTime();
+      break;
+    case "setHex":
+      if (args.length === 1) {
+        airplaneHex = args[0];
+        console.log(\`Airplane hex set to \${airplaneHex}\`);
+      } else {
+        console.log("Usage: setHex <hex_code>");
+      }
+      break;
+    case "set":
+      if (args.length === 1) {
+        const newInterval = parseInt(args[0], 10);
+        if (!isNaN(newInterval) && newInterval >= 1) {
+          setTransmissionInterval(newInterval);
+          console.log(\`Transmission interval set to \${newInterval} minutes\`);
+        } else {
+          console.log("Invalid interval. Please enter a number greater than or equal to 1.");
+        }
+      } else {
+        console.log("Usage: set <interval_in_minutes>");
+      }
+      break;
+    default:
+      console.log(\`Unknown command: \${line.trim()}\`);
+      break;
+  }
+  rl.prompt();
+});
+```
+
+#### Transmission Management
+
+Functions to manage and schedule transmissions.
+
+```typescript
+let prevLanded = false;
+let landed = false;
+const maxTransmissions = 1000;
+let transmissionCount = 0;
+let transmissionInterval = 20 * 60 * 1000; // Default interval (20 minutes)
+let nextTransmissionTime = 0;
+let airplaneHex = "4b187a";
+let intervalHandle;
+const transmissionTimestamps = [];
+
+// Function to update transmission with latest airplane data
+async function updateTransmission() {
+  const now = Date.now();
+  const fifteenMinutes = 5 * 60 * 1000;
+  const recentTransmissions = transmissionTimestamps.filter(
+    (timestamp) => now - timestamp < fifteenMinutes
+  );
+
+  if (recentTransmissions.length > 10) {
+    console.log("More than 10 transmissions detected in the past 5 minutes. Exiting...");
+    process.exit(0);
+    return;
+  }
+
+  transmissionTimestamps.push(now);
+  while (transmissionTimestamps.length > maxTransmissions) {
+    transmissionTimestamps.shift();
+  }
+
+  if (transmissionCount >= maxTransmissions) {
+    console.log("Max transmissions reached! Exiting...");
+    process.exit(0);
+    return;
+  }
+  transmissionCount++;
+  prevLanded = landed;
+
+  const response = await limitGetAirplaneData(airplaneHex);
+  let data;
+  if (response.data.ac === undefined) {
+    data = response.data;
+  } else if (response.data.ac[0] !== undefined) {
+    data = response.data.ac[0];
+  }
+  console.log("data: ", response.data);
+
+  if (data === undefined || data.alt_baro === "ground") {
+    console.log("Plane not flying");
+    landed = true;
+    if (prevLanded !== landed) {
+      console.log("Landed status changed to: ", landed);
+      updateTransmission();
+    }
+  } else {
+    if (data !== "error") {
+      landed = false;
+      const formattedData = formatData(data);
+      uploadToFirebase(formattedData, ref(database, \`Live/\${formattedData.droneID}\`));
+    }
+  }
+}
+
+// Function to schedule the next transmission
+function scheduleNextTransmission() {
+  if (intervalHandle) {
+    clearTimeout(intervalHandle);
+  }
+  nextTransmissionTime = Date.now() + transmissionInterval;
+  intervalHandle = setTimeout(async () => {
+    await updateTransmission();
+    console.log("Scheduled transmission updated");
+    scheduleNextTransmission();
+  }, transmissionInterval);
+}
+
+// Function to set the transmission interval
+function setTransmissionInterval(minutes) {
+  transmissionInterval = minutes * 60 * 1000;
+  scheduleNextTransmission();
+}
+
+// Function to show the time remaining until the next transmission
+function showNextTransmissionTime() {
+  const now = Date.now();
+  const remainingTime = nextTransmissionTime - now;
+  const minutes = Math.floor(remainingTime / 60000);
+  const seconds = Math.floor((remainingTime % 60000) / 1000);
+  console.log(\`Time until next transmission: \${minutes} minutes and \${seconds} seconds\`);
+}
+```
+
+#### API Interaction
+
+Functions to interact with the airplane data API.
+
+```typescript
+import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
+
+// Function to get airplane data from the API
+async function getAirplaneData(hex) {
+  let options;
+  if (landed) {
+    options = {
+      method: "GET",
+      url: \`https://adsbexchange-com1.p.rapidapi.com/v2/hex/\${hex}/\`,
+      headers: {
+        "x-rapidapi-key": process.env.API_KEY,
+        "x-rapidapi-host": "adsbexchange-com1.p.rapidapi.com",
+      },
+    };
+  } else {
+    options = {
+      method: "GET",
+      url: \`https://adsbexchange-com1.p.rapidapi.com/v2/icao/\${hex}/\`,
+      headers: {
+        "x-rapidapi-key": process.env.API_KEY,
+        "x-rapidapi-host": "adsbexchange-com1.p.rapidapi.com",
+      },
+    };
+  }
+
+  try {
+    const response = await axios.request(options);
+    return response;
+  } catch (error) {
+    console.error(error);
+    return "error";
+  }
+}
+
+const limitGetAirplaneData = limiter.wrap(getAirplaneData);
+```
+
+#### Data Formatting and Upload
+
+Functions to format the data and upload it to Firebase.
+
+```typescript
+import { ref, set } from "firebase/database";
+
+// Function to convert knots to kilometers per hour
+function knotsToKph(knots) {
+  return knots * 1.852;
+}
+
+// Function to convert feet to meters
+function ftToM(ft) {
+  return ft * 0.3048;
+}
+
+// Function to format data for Firebase upload
+function formatData(data) {
+  let inFlight;
+  let groundSpeed;
+
+  if (data.lat === undefined || data.lon === undefined) {
+    data.lat = data.lastPosition.lat;
+    data.lon = data.lastPosition.lon;
+  }
+
+  if (data.alt_baro === "ground" || data === undefined) {
+    data.alt_baro = 0;
+    inFlight = false;
+    groundSpeed = 0;
+  } else {
+    inFlight = true;
+    groundSpeed = knotsToKph(data.gs);
+  }
+
+  if (prevLanded !== landed) {
+    console.log("Landed status changed to: ", landed);
+    limitGetAirplaneData(airplaneHex);
+  }
+
+  return {
+    altitude: inFlight ? ftToM(data.alt_baro).toFixed(2) || 7377 : 0,
+    droneID: airplaneHex || "UnknownFlight",
+    flight: data.flight || "",
+    groundSpeed: groundSpeed.toFixed(2) || 0,
+    heading: inFlight ? data.track || 220.9 : 0,
+    inFlight: inFlight,
+    latitude: data.lat,
+    longitude: data.lon,
+    squawk: data.squawk || "",
+    relativeAltitude: inFlight ? ftToM(data.alt_geom) || 7013 : 0,
+    uploadTime: data.seen ? (Date.now() - data.seen * 1000) / 1000 : Date.now() / 1000,
+    pitch: inFlight ? data.pitch || -1.03 : 0,
+    pitchSpeed: inFlight ? data.pitchSpeed || -0.12 : 0,
+    roll: inFlight ? data.roll || -1 : 0,
+    rollSpeed: inFlight ? data.rollSpeed || 0.07 : 0,
+    vx: inFlight ? data.vx || -0.04 : 0,
+    vy: inFlight ? data.vy || 0.01 : 0,
+    vz: inFlight ? data.vz || 0 : 0,
+    yaw: inFlight ? data.yaw || -159.1 : 0,
+    yawSpeed: inFlight ? data.yawSpeed || 0 : 0,
+  };
+}
+
+// Function to upload formatted data to Firebase
+function uploadToFirebase(data, ref) {
+  set(ref, data)
+    .then(() => {
+      console.log("Data uploaded successfully:", data);
+    })
+    .catch((error) => {
+      console.error("Error uploading data:", error);
+    });
+}
+```
+
+#### Dockerfile
+
+The Dockerfile sets up the environment to run the application in a Docker container, ensuring it can be deployed and run anywhere.
+
+```dockerfile
+# Use the official Node.js 16 image
+FROM node:16
+
+# Create and change to the app directory
+WORKDIR /usr/src/app
+
+# Copy the package.json and package-lock.json files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Install TypeScript globally
+RUN npm install -g typescript
+
+# Copy the rest of the application code
+COPY . .
+
+# Compile TypeScript to JavaScript
+RUN tsc
+
+# Command to run the application
+CMD ["node", "bin/index.js"]
+```
+
+
 # Backend
+
+## Docker
+The backend runs in a Docker container, allowing it to be dockerized and run anywhere. The Dockerfile provided ensures all dependencies are installed, and the application can be executed in any environment that supports Docker.
 
 ## Entrypoint file
 This TypeScript file contains a function to update drones' flight data and another function to monitor changes in the database. It works with the `Drone`, `Database`, and `FlightData` classes.
