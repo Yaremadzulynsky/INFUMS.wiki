@@ -1,19 +1,21 @@
 # Executive Summary
 ![IMG_1290](https://github.com/Yaremadzulynsky/AeroRadarGeneral/assets/60479922/162c4ccd-7f7e-451e-92e6-bc8a4383dfcb)
 
-With AeroDrone's team located overseas and operating in different time zones, I needed to take ownership of the project. I was given a rough idea of the desired functionality for the final product and took on the full responsibility of ideation, design, prototyping, and software development. With the support of my manager, Dmytro Shymkiv, I was able to independently navigate every aspect of this project, from the initial concept to the final product.
+For my first co-op at the University of Waterloo, I worked as an engineering intern at AeroDrone, a drone technology company based in Ukraine. During my 4 months at AeroDrone, I was tasked with developing an integrated system, including designing proprietary hardware, writing custom software and orchestrating cloud services, which would allow live monitoring of autonomous drone fleets. This integrated system was to be achieved via the development of an advanced UAV blackbox which would stream telemetry data via satellite connection. This data was to show up live on a secure website to allow central monitoring of drone fleets. Project INFUMS aimed to enhance drone operations through robust data logging, real-time tracking, and global communication capabilities.
 
-The Advanced Blackbox System (ABS) project is a comprehensive data streaming initiative designed to enhance drone operations through robust data logging, real-time tracking, and global communication capabilities. This project integrates multiple hardware and software components to create a modular and scalable solution that addresses the critical needs of drone telemetry.
+With AeroDrone's team located overseas and operating in different time zones, I needed to take ownership of the project. I was given a rough idea of the desired functionality for the final product and took on the full responsibility of ideation, design, prototyping, and software development. With the support of my manager, [Dmytro Shymkiv](https://forumkyiv.org/en/speakers/dmitro-shimkiv-2022) (former General Manager of Microsoft Ukraine & former Deputy Head of the Presidential Administration of Ukraine), I was able to independently navigate every aspect of this project, from the initial concept to the final product. 
 
-The Blackbox system not only logs and stores flight data but also livestreams telemetry data for real-time monitoring. I developed a flexible and user-friendly website that allows the addition and management of multiple Blackboxes attached to drones, making it possible to monitor and control fleets of drones simultaneously. The website provides detailed visualizations, including real-time tracking on Google Maps, and allows users to configure settings and analyze flight logs.
+Project INFUMS not only logs and stores flight data but also livestreams telemetry data for real-time monitoring. I developed a flexible and user-friendly website that allows the addition and management of multiple blackboxes attached to drones, making it possible to monitor drone fleets. The website provides detailed visualizations, including real-time tracking on Google Maps, and allows users to configure settings and analyze flight logs.
 
-Key hardware components include the Arduino MKR WiFi 1010 for connectivity, Pixhawk 6C for autopilot capabilities, and the Iridium 9602N satellite modem for global communication. The system also utilizes custom 3D printed housings for protecting the hardware.
+Key hardware components include the Arduino MKR WiFi 1010 for connectivity, Pixhawk 6C for telemetry data, and the Iridium 9602N satellite modem for global communication. The system also utilizes custom 3D printed housings for protecting the hardware.
 
-On the software side, Firebase is used for data management, while the Google Maps API enables real-time location tracking. The Rock 7 platform is employed for registering and configuring the satellite modem.
+On the software side, Firebase is used for data management, while the Google Maps API enables real-time location visualization. The Rock 7 platform is employed to register and configure the satellite modem.
 
-Furthermore, the Blackbox communication module has the potential to enable satellite-based drone control, opening up new possibilities for remote and autonomous drone operations. This project demonstrates a modular and scalable approach, allowing easy integration and replacement of components to future-proof the system.
+Furthermore, the blackbox communication module has the potential to enable satellite-based drone control, opening up new possibilities for remote and autonomous drone operations. This project demonstrates a modular and scalable approach, allowing easy integration and replacement of components to future-proof the system.
 
-Overall, this initiative provides a robust solution for enhancing drone operations, making it ideal for applications requiring comprehensive data analysis, real-time monitoring, and global communication capabilities.
+Overall, this initiative provides a robust solution for enhancing drone operations, making it ideal for applications requiring comprehensive data analysis, real-time monitoring, and global communication capabilities. 
+
+Note: After completing my internship with AeroDrone, I was given the incredible opportunity to continue this project personally, allowing me to continue to development on my own time and take it to the next level!
 
 
 
