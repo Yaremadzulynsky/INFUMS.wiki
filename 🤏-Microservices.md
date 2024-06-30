@@ -30,3 +30,113 @@ exports.proxyRock7API = functions.https.onRequest(async (req, res) => {
 # Mock Data Upload
 
 # Backend
+## Drone Class
+The Drone class is used to represent a drone, containing all the information about a drone. It provides methods to update the drone's flight data, render the drone on the map, and test whether the drone is flying. It also handles the touchdown and takeoff procedures.
+
+### Class Definition
+
+```typescript
+import FlightData from "./FlightData";
+import {Mission} from "./Mission";
+
+export class Drone {
+
+    mission: Mission = null;
+    flightData: FlightData;
+    inFlight: boolean = false;
+    droneID: string;
+    takeoffSpeed: number = 1;
+
+    constructor(flightData: FlightData, droneID: string);
+    update(flightData: FlightData): void;
+    async testTakeoffTrigger(): Promise<boolean>;
+    async testTouchdownTrigger(): Promise<boolean>;
+    takeoff(): void;
+    touchdown(): void;
+
+}
+```
+
+### Properties
+* `mission`: An instance of the `Mission` class. It represents the current mission for the drone.
+* `flightData`: An instance of the `FlightData` class, containing the current flight data for the drone.
+* `inFlight`: A boolean representing whether the drone is currently in flight.
+* `droneID`: A string representing the drone's unique identifier.
+* `takeoffSpeed`: A number representing the takeoff speed of the drone.
+
+## Methods
+* `constructor(flightData: FlightData, droneID: string)`: Constructs a new Drone object with the given initial flight data and drone ID.
+* `update(flightData: FlightData)`: Updates the drone's flight data with the given new flight data.
+* `testTakeoffTrigger()`: An asynchronous function that returns a Promise resolving to a boolean indicating whether the drone has taken off.
+* `testTouchdownTrigger()`: An asynchronous function that returns a Promise resolving to a boolean indicating whether the drone has landed.
+* `takeoff()`: Called when the drone takes off. It creates a new mission object and sets the drone's inFlight property to true.
+* `touchdown()`: Called when the drone lands. It sets the drone's inFlight property to false and uploads the mission to the server.
+### Usage
+The Drone class is used to manage individual drone instances, including their flight data, mission status, and flight status (whether the drone is flying or not). It is responsible for handling the drone's takeoff and touchdown procedures and updating the flight data accordingly.
+
+# FlightData Class
+The FlightData class is used to store the flight data of a drone. It contains information about the drone's latitude, longitude, altitude, ground speed, heading, and a timestamp.
+
+### Class Definition
+
+```typescript
+class FlightData {
+
+    constructor(droneID: string, latitude: number, longitude: number, altitude: number, groundSpeed: number, heading: number);
+    droneID: string;
+    latitude: number;
+    longitude: number;
+    altitude: number;
+    groundSpeed: number;
+    heading: number;
+    timeStamp: Date;
+
+}
+```
+### Properties
+* `droneID`: A string representing the drone's unique identifier.
+* `latitude`: A number representing the drone's latitude.
+* `longitude`: A number representing the drone's longitude.
+* `altitude`: A number representing the drone's altitude in meters.
+* `groundSpeed`: A number representing the drone's ground speed in kilometers per hour.
+* `heading`: A number representing the drone's heading in degrees.
+* `timeStamp`: A Date object representing the time when the flight data was created.
+### Constructor
+* `constructor(droneID: string, latitude: number, longitude: number, altitude: number, groundSpeed: number, heading: number)`: Constructs a new `FlightData` object with the given drone ID, latitude, longitude, altitude, ground speed, and heading.
+## Usage
+The FlightData class is used to manage individual flight data instances, containing all relevant information about a drone's flight at a specific point in time. This class can be used in conjunction with other classes, such as the Drone class, to manage and update the flight data during a drone's flight.
+
+## Mission Class
+The Mission class is used to store mission data, which includes information about the drone, a flight log of the mission, and methods to update the mission data and upload the mission to the database.
+
+### Class Definition
+
+```typescript
+export class Mission {
+
+    ID: string;
+    droneID: string;
+    drone: Drone;
+    flightLog: Array<FlightData>;
+
+    constructor(missionID: string, drone: Drone);
+
+    update(flightData: FlightData): void;
+
+    upload(): void;
+
+}
+```
+
+### Properties
+* `ID`: A string representing the mission's unique identifier.
+* `droneID`: A string representing the drone's unique identifier associated with the mission.
+* `drone`: A Drone object associated with the mission.
+* `flightLog`: An array of FlightData objects representing the flight log of the mission.
+### Constructor
+* `constructor(missionID: string, drone: Drone)`: Constructs a new Mission object with the given mission ID and associated drone.
+### Methods
+* `update(flightData: FlightData): void`: Updates the mission's flight log by adding a new FlightData object. Also sets the droneID property if it is not already set.
+* `upload(): void`: Uploads the mission data to the database. Sets the drone property to null before uploading to avoid circular dependencies.
+### Usage
+The Mission class is used to manage and store information about a drone's mission, including the flight log. Instances of this class can be used in conjunction with the `Drone` and `FlightData` classes to manage, update, and store information about a drone's flight during a mission.
