@@ -140,3 +140,55 @@ export class Mission {
 * `upload(): void`: Uploads the mission data to the database. Sets the drone property to null before uploading to avoid circular dependencies.
 ### Usage
 The Mission class is used to manage and store information about a drone's mission, including the flight log. Instances of this class can be used in conjunction with the `Drone` and `FlightData` classes to manage, update, and store information about a drone's flight during a mission.
+
+## Database Class
+
+The Database class is used to interact with the database, which includes methods to upload a mission profile and monitor changes in the database.
+
+### Class Definition
+
+```typescript
+export class Database {
+
+    static uploadMission(mission: Mission, droneID: string): void;
+
+    static monitorChanges(path: string, callback: Function): void;
+
+}
+```
+### Methods
+* `uploadMission(mission: Mission, droneID: string): void`: Uploads a mission profile to the database, including the drone ID and the flight log.
+* `monitorChanges(path: string, callback: Function): void`: Monitors the database for any changes at the specified path and calls the provided callback function when the data changes.
+
+### Interface Definition
+
+```typescript
+interface MissionData {
+    droneID: string;
+    flightLog: Array<FlightData>;
+}
+```
+### Properties
+* `droneID`: A string representing the drone's unique identifier.
+* `flightLog`: An array of FlightData objects representing the flight log of the mission.
+
+### Usage
+The `Database` class is used to manage interactions with the database, including uploading mission profiles and monitoring changes in the database. Instances of this class can be used in conjunction with the `Mission` and `FlightData` classes to store mission data and keep track of database updates.
+
+## APIKey.ts
+This file exports a `FirebaseApp` object to access the firebase realtime database and Firestore. 
+
+### Example
+
+```typescript
+export const firebaseApp: FirebaseApp = initializeApp({
+    apiKey: "**************************************",
+    authDomain: "**********************************",
+    databaseURL: "*********************************",
+    projectId: "***********************************",
+    storageBucket: "*******************************",
+    messagingSenderId: "***************************",
+    appId: "***************************************"
+});
+```
+
