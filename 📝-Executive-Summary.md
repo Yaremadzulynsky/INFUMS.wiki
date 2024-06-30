@@ -1,23 +1,21 @@
 # Executive Summary
 ![IMG_1290](https://github.com/Yaremadzulynsky/AeroRadarGeneral/assets/60479922/162c4ccd-7f7e-451e-92e6-bc8a4383dfcb)
 
-For my first co-op at the University of Waterloo, I worked as an engineering intern at AeroDrone, a drone technology company based in Ukraine. During my 4 months at AeroDrone, I was tasked with developing an integrated system, including designing proprietary hardware, writing custom software and orchestrating cloud services, which would allow live monitoring of autonomous drone fleets. This integrated system was to be achieved via the development of an advanced UAV blackbox which would stream telemetry data via satellite connection. This data was to show up live on a secure website to allow central monitoring of drone fleets. Project INFUMS aimed to enhance drone operations through robust data logging, real-time tracking, and global communication capabilities.
+For my first co-op at the University of Waterloo, I worked as an engineering intern at AeroDrone, a drone technology company based in Ukraine. During my 4 months at AeroDrone, I was tasked with developing an integrated system, including designing proprietary hardware, writing custom software and orchestrating cloud services, which would allow live monitoring of autonomous drone fleets (including 2 way communication). The project included both the programming elements and the design and construction of a proprietary UAV blackbox which would stream telemetry data via satellite connection. This data was to be displayed graphically live on a secure website to allow central monitoring of drone fleets. 
 
-With AeroDrone's team located overseas and operating in different time zones, I needed to take ownership of the project. I was given a rough idea of the desired functionality for the final product and took on the full responsibility of ideation, design, prototyping, and software development. With the support of my manager, [Dmytro Shymkiv](https://forumkyiv.org/en/speakers/dmitro-shimkiv-2022) (former General Manager of Microsoft Ukraine & former Deputy Head of the Presidential Administration of Ukraine), I was able to independently navigate every aspect of this project, from the initial concept to the final product. 
+With AeroDrone's team located overseas and operating in different time zones, and limited financial resources or other support resources, I needed to take full ownership of all aspects of the project. I was given a rough idea of the desired functionality for the final product and was then responsible for ideation, design, prototyping, and software development. With the support of my manager, [Dmytro Shymkiv](https://forumkyiv.org/en/speakers/dmitro-shimkiv-2022) (former General Manager of Microsoft Ukraine & former Deputy Head of the Presidential Administration of Ukraine), I was able to independently navigate every aspect of this project, from the initial concept to the final product. 
 
-Project INFUMS not only logs and stores flight data but also livestreams telemetry data for real-time monitoring. I developed a flexible and user-friendly website that allows the addition and management of multiple blackboxes attached to drones, making it possible to monitor drone fleets. The website provides detailed visualizations, including real-time tracking on Google Maps, and allows users to configure settings and analyze flight logs.
+Project INFUMS not only logs and stores flight data but also livestreams telemetry data for real-time monitoring. I developed a flexible and user-friendly website that allows the addition and management of multiple blackboxes attached to drones, making it possible to monitor drone fleets. The website provides detailed visualizations, including real-time tracking on Google Maps, and allows users to configure settings and analyze flight logs.  
 
-Key hardware components include the Arduino MKR WiFi 1010 for connectivity, Pixhawk 6C for telemetry data, and the Iridium 9602N satellite modem for global communication. The system also utilizes custom 3D printed housings for protecting the hardware.
+Key hardware components include the Arduino MKR WiFi 1010 for connectivity, Pixhawk 6C for telemetry data, and the Iridium 9602N satellite modem for global communication (early versions also included wifi and cellular connectivity). The project also utilizes custom 3D printed housings to protect the hardware.
 
 On the software side, Firebase is used for data management, while the Google Maps API enables real-time location visualization. The Rock 7 platform is employed to register and configure the satellite modem.
 
-Furthermore, the blackbox communication module has the potential to enable satellite-based drone control, opening up new possibilities for remote and autonomous drone operations. This project demonstrates a modular and scalable approach, allowing easy integration and replacement of components to future-proof the system.
+In addition to monitoring, the blackbox communication module has the potential to enable satellite-based drone control, opening up new possibilities for remote and autonomous drone operations. 
 
-Overall, this initiative provides a robust solution for enhancing drone operations, making it ideal for applications requiring comprehensive data analysis, real-time monitoring, and global communication capabilities. 
+Overall, this project provides a robust solution for enhancing drone operations, making it ideal for applications requiring comprehensive data analysis, real-time monitoring, and global communication capabilities. It is also modular and scalable, allowing easy integration and replacement of components to future-proof the system.
 
-Note: After completing my internship with AeroDrone, I was given the incredible opportunity to continue this project personally, allowing me to continue to development on my own time and take it to the next level!
-
-
+Note: After completing my internship with AeroDrone, I was given the incredible opportunity to continue this project personally, allowing me to continue development on my own time.
 
 ## Objectives and Goals
 
